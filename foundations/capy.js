@@ -1,0 +1,11 @@
+// The rest buddy is Moss, a capybara. The flower on his head closes when he is upset and opens when he is calm.
+{
+  const cloud = Moss.svg;
+  Moss.svg = function (mood = 'calm', open = 1, extra = '') {
+    if (typeof CAPY === 'undefined') return cloud.call(this, mood, open, extra);
+    const [b, m, e] = {happy: [0, 'M82 131q18 17 36 0', 0], calm: [0, 'M87 133q13 8 26 0', 1], mad: [9, 'M85 139q15-9 30 0', 0], sad: [-8, 'M86 139q14-10 28 0', 0], worried: [-7, 'M85 136q5-5 10 0t10 0 10 0', 0], wiggly: [-3, 'M83 129q17 20 34 0z', 0], tired: [-2, 'M94 135q6-3 12 0', 2], lonely: [-8, 'M88 138q12-7 24 0', 0]}[mood] || [0, 'M87 133q13 8 26 0', 1];
+    const eye = x => e ? `<path d="M${x - 8} ${e > 1 ? 93 : 95}q8 ${e > 1 ? 5 : -9} 16 0" fill="none" stroke="#2f2119" stroke-width="4.500" stroke-linecap="round"/>` : `<ellipse cx="${x}" cy="93" rx="7" ry="8.500" fill="#2f2119"/><circle cx="${x + 2.500}" cy="89.500" r="2.700" fill="#fff"/>`, low = `M68 118q4 0 0 0`;
+    const petal = Array.from({length: 7}, (_, i) => `<ellipse cx="100" cy="32" rx="${6.500 + open * 3}" ry="16" fill="${i % 2 ? '#f3a5c4' : '#e383aa'}" transform="rotate(${(i - 3) * 27 * open} 100 47)"/>`).join('');
+    return `<svg class="moss_" viewBox="0 0 200 220" aria-hidden="true"><g class="body_"><ellipse cx="100" cy="211" rx="70" ry="7" fill="#3a251418"/><image href="${CAPY.body}" x="-10" y="0" width="220" height="220"/></g><g class="head_"><path d="M100 68q3-12 0-22" stroke="#5f8f55" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M101 60q-14-2-18-13 15-1 18 13" fill="#76a869"/><g class="flower_">${petal}<circle cx="100" cy="46" r="${5 + open * 3}" fill="#f2c95c"/></g><image href="${CAPY.head}" x="-10" y="0" width="220" height="220"/>${mood === 'mad' ? '<ellipse cx="62" cy="108" rx="9" ry="7" fill="#d8664f" opacity=".5"/><ellipse cx="138" cy="108" rx="9" ry="7" fill="#d8664f" opacity=".5"/>' : ''}${eye(74)}${eye(126)}<path d="M64 ${77 - b * .5}l19 ${b}M136 ${77 - b * .5}l-19 ${b}" stroke="#6b4a30" stroke-width="5" stroke-linecap="round"/><path d="${m}" fill="${mood === 'wiggly' ? '#b5524c' : 'none'}" stroke="#33211a" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round"/>${mood === 'sad' || mood === 'lonely' ? '<path d="M63 102q-7 10 0 14 7-4 0-14" fill="#7fb4dc"/>' : ''}</g>${extra}</svg>`;
+  };
+}

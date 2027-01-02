@@ -1,0 +1,36 @@
+// The two moving games: a run-and-jump and a balloon pop. They know how to move; game.js tells them what to ask.
+// Both stop by themselves when alive() turns false, and wait politely while a window is open.
+const Action = {
+  loop(alive, step) { let last = 0; const tick = t => { if (!alive()) return; requestAnimationFrame(tick); const dt = Math.min(.04, (t - (last || t)) / 1000); last = t; if (!document.querySelector('dialog[open]')) step(dt, t / 1000); }; requestAnimationFrame(tick); },
+  field(stage, name) { stage.innerHTML = `<div class="field ${name}"></div>`; return stage.firstChild; },
+  burst(box, x, y, colors = ['#ffc22e', '#e2574c', '#3f9fd8', '#fff']) { for (let i = 0; i < 12; i++) { const s = document.createElement('i'), a = i / 12 * 6.28; s.className = 'bit'; s.style.cssText = `left:${x}px;top:${y}px;background:${colors[i % colors.length]};--x:${Math.cos(a) * (50 + i % 3 * 26)}px;--y:${Math.sin(a) * (50 + i % 3 * 26)}px`; box.append(s); setTimeout(() => s.remove(), 700); } },
+
+  // Tap to jump. want = letters to grab in order, other = letters to leave alone
+  run({stage, who, want, other, speed, alive, got, wrong, done}) {
+    const box = this.field(stage, 'runner'); box.innerHTML = `<div class="hills"></div><div class="grass"></div><div class="things"></div><div class="jumper">${person(who)}</div>`; const things = box.querySelector('.things'), man = box.querySelector('.jumper'), body = man.querySelector('.walker'), legs = [...man.querySelectorAll('.leg')], arms = [...man.querySelectorAll('.arm')];
+    let y = 0, vy = 0, n = 0, dist = 0, gap = 1.2, turn = 0, trip = 0, list = [], twice = 0, over = false; const S = () => Math.max(.62, Math.min(1.15, box.clientHeight / 700)), G = 1500, UP = 760; const plain = shuffle(other);
+    const jump = () => { if (!alive() || over) return; if (y <= 0) { vy = UP; twice = 0; Kit.sound('jump'); } else if (!twice) { twice = 1; vy = UP * .72; Kit.sound('jump'); } }; box.onpointerdown = jump; const key = e => { if (!alive()) return removeEventListener('keydown', key); if (['Space', 'ArrowUp', 'KeyW'].includes(e.code) && !e.repeat) { jump(); e.preventDefault(); } }; addEventListener('keydown', key);
+    const add = (kind, v) => { const e = document.createElement('div'); e.className = kind; e.innerHTML = kind === 'log' ? '<svg viewBox="0 0 90 56"><rect x="4" y="14" width="78" height="40" rx="20" fill="#8a5a34"/><ellipse cx="68" cy="34" rx="16" ry="20" fill="#e0b27c"/><ellipse cx="68" cy="34" rx="9" ry="12" fill="none" stroke="#a96f3c" stroke-width="3"/><path d="M14 26h28M20 40h22" stroke="#6b4226" stroke-width="4" stroke-linecap="round"/></svg>' : `<b class="block" style="--edge:${['#e8b03a', '#e2574c', '#3f9fd8', '#8a63c9'][turn % 4]}">${v}</b>`; if (v) e.dataset.v = v; things.append(e); list.push({e, kind, v, x: box.clientWidth + 90}); };
+    this.loop(alive, dt => {
+      const s = S(), hx = box.clientWidth * .24, pace = over ? 0 : speed * s * (trip > 0 ? .35 : 1); trip -= dt; dist += pace * dt; vy -= G * dt; y = Math.max(0, y + vy * dt); if (y === 0) vy = Math.max(0, vy);
+      gap -= dt; if (gap <= 0 && !over) { turn++; const due = !list.some(t => t.v === want[n]); if (turn % 4 === 3) add('log'); else add('letter', due && turn % 4 !== 1 || turn % 8 === 1 ? want[n] : plain[turn % plain.length]); gap = turn % 4 === 3 ? 1.35 : 1.6; }
+      for (const t of list) { t.x -= pace * dt; const near = Math.abs(t.x - hx); if (!t.hit && t.kind === 'log' && near < 42 * s && y < 34) { t.hit = 1; trip = .7; Kit.sound('no'); }
+        if (!t.hit && t.v && near < 58 * s && y > 62 && y < 250) { t.hit = 1; if (t.v === want[n]) { t.e.classList.add('took'); this.burst(box, hx, box.clientHeight * .81 - (265) * s); Kit.sound('yes'); n++; got(n - 1, t.v); if (n === want.length) { over = true; man.classList.add('dance'); setTimeout(() => alive() && done(), 650); } } else { t.e.classList.add('bump'); Kit.sound('no'); wrong(t.v, want[n]); } }
+        t.e.style.transform = `translate(${t.x}px,${t.kind === 'log' ? 0 : -222 * s}px) scale(${s})`; if (t.x < -100) { t.e.remove(); t.gone = 1; } } list = list.filter(t => !t.gone);
+      const sw = y > 0 ? 24 : over ? 0 : Math.sin(dist * .045 / s) * 34; legs[0].style.transform = arms[1].style.transform = `rotate(${sw}deg)`; legs[1].style.transform = arms[0].style.transform = `rotate(${-sw}deg)`; if (y > 0) { arms[0].style.transform = 'rotate(110deg)'; arms[1].style.transform = 'rotate(-110deg)'; }
+      man.style.transform = `translate(${hx}px,${-y * s}px) scale(${s})`; body.style.transform = `translateY(${y > 0 || over ? 0 : -Math.abs(Math.sin(dist * .045 / s)) * 9}px) rotate(${trip > 0 ? 14 : y > 0 ? -5 : 3}deg)`; box.style.setProperty('--d', -dist + 'px'); box.style.setProperty('--h', -dist * .3 + 'px');
+    });
+  },
+
+  // Balloons float up. good and bad are functions that make a label; pop `goal` good ones to finish
+  pop({stage, good, bad, goal, speed, alive, right, wrong, done}) {
+    const box = this.field(stage, 'sky'); let list = [], gap = 0, k = 0, n = 0, over = false; const colors = ['#e2574c', '#ffc22e', '#3f9fd8', '#5fae57', '#8a63c9', '#e85da4'];
+    const add = () => { const ok = k % 5 === 0 || k % 5 === 2 || k % 5 === 3 && Math.random() < .4, v = ok ? good() : bad(), e = document.createElement('button'); e.type = 'button'; e.className = 'balloon'; e.style.setProperty('--c', colors[k % 6]); e.innerHTML = `<b class="${v.length > 2 ? 'long' : ''}">${v}</b>`; e.dataset.ok = ok ? 1 : ''; const lanes = Math.max(3, Math.min(6, Math.floor(box.clientWidth / 130))), lane = [0, 3, 1, 4, 2, 5].filter(l => l < lanes)[k % lanes], q = {e, v, ok, x: (lane + .5) * box.clientWidth / lanes, y: box.clientHeight + 90, w: Math.random() * 6, s: speed * (.85 + Math.random() * .3)}; k++; box.append(e); list.push(q);
+      e.onpointerdown = ev => { ev.preventDefault(); hit(q); }; e.onclick = () => hit(q); };
+    const hit = q => { if (q.gone || over || !alive()) return; if (q.ok) { q.gone = 1; q.e.remove(); this.burst(box, q.x, q.y); Kit.sound('pop'); n++; right(q.v, n); if (n === goal) { over = true; list.forEach(o => { if (!o.gone) { o.gone = 1; this.burst(box, o.x, o.y); o.e.remove(); } }); Kit.sound('star'); setTimeout(() => alive() && done(), 700); } } else if (!q.told) { q.told = 1; q.e.classList.add('bump'); setTimeout(() => { q.told = 0; q.e.classList.remove('bump'); }, 900); Kit.sound('no'); wrong(q.v); } };
+    this.loop(alive, (dt, t) => { gap -= dt; if (gap <= 0 && !over && list.length < 9) { add(); gap = k < 4 ? .25 : 72 / speed; } const s = Math.max(.7, Math.min(1.15, box.clientHeight / 640)); for (const q of list) { q.y -= q.s * s * dt; q.e.style.transform = `translate(${q.x + Math.sin(t * 1.3 + q.w) * 16}px,${q.y}px) scale(${s}) rotate(${Math.sin(t * 1.7 + q.w) * 5}deg)`; if (q.y < -90) { q.e.remove(); q.gone = 1; } } list = list.filter(q => !q.gone); });
+  },
+
+  // The child's animal jumps for joy after every right answer
+  cheer(who) { const e = document.createElement('div'); e.className = 'cheer'; e.setAttribute('aria-hidden', 'true'); e.innerHTML = person(who); document.body.append(e); setTimeout(() => { const r = e.getBoundingClientRect(); this.burst(document.body, r.left + 60, r.top); }, 260); setTimeout(() => e.remove(), 1900); },
+};

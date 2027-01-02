@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>Fidget Town</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@800;900&display=swap">
+<style>
+:root{color-scheme:light;--ink:#2d2440}*{box-sizing:border-box}html,body{height:100%;margin:0;overscroll-behavior:none}body{overflow:hidden;background:#a9dcef;color:var(--ink);font:800 17px/1.25 Nunito,ui-rounded,system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+[hidden]{display:none!important}button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}:focus-visible{outline:4px solid var(--ink);outline-offset:2px}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+#top{position:fixed;z-index:3;top:max(8px,env(safe-area-inset-top));left:10px;right:10px;display:flex;gap:8px;align-items:center;pointer-events:none}#top>*{pointer-events:auto}#top button{background:#fff;min-height:50px;min-width:50px;border-radius:25px;padding:4px 18px;font-weight:900;display:flex;align-items:center;justify-content:center;gap:6px}#top .icon{padding:0}#top svg{width:27px;height:27px}#title{flex:1;text-align:center;font-weight:900;font-size:clamp(21px,3.4vw,32px);pointer-events:none;line-height:1}#count{font-size:.62em;font-weight:800;display:block;margin-top:3px}
+#lots button{position:fixed;z-index:2;background:none;padding:0;border-radius:26px;display:flex;align-items:flex-end;justify-content:center}#lots b{background:#fff;border-radius:99px;padding:2px 10px;font-weight:900;font-size:clamp(13px,1.5vw,17px);line-height:1.25;text-align:center;white-space:nowrap}
+#goal{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:4px}#goal i{width:clamp(22px,6vw,64px);height:9px;border-radius:9px;background:#2d244038;overflow:hidden}#goal u{display:block;height:100%;background:#7fbf78;transition:width .25s}#goal svg{width:24px!important;height:24px!important;fill:#ffffffb0;stroke:#2d244066;stroke-width:1.200}#goal svg.on{fill:#f4cf62;stroke:#8a6413}
+#lots #any b{background:var(--ink);color:#fff}
+#tools{position:fixed;z-index:3;left:6px;right:6px;flex-wrap:wrap;bottom:max(10px,env(safe-area-inset-bottom));display:flex;justify-content:center;gap:8px 10px;pointer-events:none}#tools button{pointer-events:auto;min-width:58px;min-height:58px;border-radius:29px;background:#fff;padding:4px 16px;font-weight:900;border:5px solid #fff}#tools button[aria-pressed=true]{border-color:var(--ink)}#tools .dot{padding:0;width:58px}
+#go{position:fixed;inset:0;z-index:5;display:grid;place-content:center;justify-items:center;gap:22px;text-align:center;background:#a9dcef66}#go h1{margin:0;font-size:clamp(50px,11vw,118px);line-height:.95;font-weight:900;color:#fff;-webkit-text-stroke:.14em var(--ink);paint-order:stroke fill}#go button{background:#d8433b;color:#fff;font-weight:900;font-size:clamp(30px,5vw,48px);border-radius:99px;padding:14px 60px;animation:beat 1.4s infinite}@keyframes beat{50%{transform:scale(1.07);box-shadow:0 0 0 14px #ffffff88}}
+@media(max-height:480px){#top button{min-height:44px;min-width:44px}#tools button{min-height:48px;min-width:48px}#tools .dot{width:48px}#lots b{font-size:12px;padding:0 7px}}@media(max-width:420px){#lots b{font-size:12px;padding:1px 7px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body>
+<canvas id="c" aria-hidden="true"></canvas>
+<div id="top"><button id="back" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Town</button><div id="title" aria-live="polite"></div><button id="again" class="icon" type="button" aria-label="Say it again" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M12 8v3M12 13.4v.1"/></svg></button><button id="mute" class="icon" type="button"></button></div>
+<div id="lots"></div>
+<div id="tools" role="group" aria-label="Tools"></div>
+<div id="go" hidden><h1>Fidget<br>Town</h1><button id="start" type="button">Play</button></div>
+<script src="pics.js"></script>
+<script src="clay.js"></script>
+<script src="say.js"></script>
+<script src="spots.js"></script>
+<script src="spots2.js"></script>
+<script src="lively.js"></script>
+<script src="town.js"></script>
+
+</body></html>

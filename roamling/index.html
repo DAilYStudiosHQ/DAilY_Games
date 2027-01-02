@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>Roamling</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light;--ink:#2a2140}*{box-sizing:border-box}html,body{height:100%;margin:0;overscroll-behavior:none}body{overflow:hidden;background:#8fd0ee;color:var(--ink);font:600 18px/1.35 Fredoka,ui-rounded,system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+[hidden]{display:none!important}button,input{font:inherit;color:inherit}button{border:0;cursor:pointer;touch-action:manipulation}:focus-visible{outline:3px solid #2a2140;outline-offset:3px}canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+#top{position:fixed;top:max(12px,env(safe-area-inset-top));left:14px;right:14px;display:flex;gap:10px;align-items:center;pointer-events:none}#top>*{pointer-events:auto}#who{font-size:24px;background:#fffffff0;border-radius:24px;padding:6px 20px;min-height:48px;line-height:1.15;text-align:left}#who small{display:block;font-weight:400;font-size:14px}.pill{background:#fffffff0;border-radius:24px;min-height:48px;padding:4px 18px}#mute{margin-left:auto;width:48px;padding:0;display:grid;place-items:center}#mute svg{width:26px}
+#bar{position:fixed;left:0;right:0;bottom:max(12px,env(safe-area-inset-bottom));display:flex;justify-content:center;gap:clamp(6px,1.6vw,14px);padding:0 10px}#bar button{background:#fffffff5;border-radius:22px;min-width:clamp(62px,17vw,92px);min-height:76px;padding:8px 4px 6px;display:grid;justify-items:center;font-size:15px;box-shadow:0 5px 0 #0002}#bar button:active{transform:translateY(4px);box-shadow:none}#bar svg{width:34px;height:34px}#bar button[aria-pressed=true]{background:#ffd76a}
+#tray{position:fixed;left:0;right:0;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 90px);display:flex;justify-content:center;gap:10px}#tray button{width:60px;height:60px;border-radius:50%;box-shadow:0 5px 0 #0002;font-size:14px}#tray button:active{transform:scale(.92)}
+#say{position:fixed;left:50%;transform:translate(-50%,-100%);width:max-content;max-width:min(420px,86vw);background:#fff;border-radius:22px;padding:10px 20px;text-align:center;pointer-events:none}
+dialog{border:0;border-radius:28px;padding:24px;width:min(560px,calc(100% - 28px));max-height:84%;color:var(--ink);background:#fff;overflow-y:auto;overscroll-behavior:contain}dialog::backdrop{background:#2a2140aa}h2{margin:0 0 8px;font-size:28px;line-height:1.1;font-weight:600}dialog p{margin:0 0 14px;font-weight:400}.go{background:#ff7a59;color:#2a1408;border-radius:20px;min-height:54px;padding:4px 28px;font-size:20px}#gift{text-align:center}#gift svg{width:170px;height:170px}#name{width:100%;min-height:54px;border:3px solid #e6def5;border-radius:18px;padding:4px 16px;font-size:22px;margin-bottom:14px}
+#finds{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:10px;margin-bottom:18px}#finds button{background:#f3eefb;border-radius:18px;padding:8px;aspect-ratio:1}#finds svg{width:100%;height:100%;display:block}#finds .no{opacity:.35;display:grid;place-items:center;font-size:28px;background:#f3eefb;border-radius:18px;aspect-ratio:1}
+@media(max-height:480px){#bar button{min-height:58px;font-size:13px}#bar svg{width:26px;height:26px}#tray{bottom:78px}#tray button{width:50px;height:50px}}
+</style></head><body>
+<canvas id="c"></canvas><p id="say" role="status" hidden></p>
+<div id="top"><button id="who" type="button" hidden></button><button id="shelf" class="pill" type="button" hidden></button><button id="mute" class="pill" type="button"></button></div>
+<div id="tray" hidden></div>
+<div id="bar" hidden>
+  <button type="button" data-do="feed"><svg viewBox="0 0 32 32"><path d="M16 9C9 3 3 9 5 17s8 11 11 11 9-3 11-11S23 3 16 9z" fill="#ff6b6b"/><path d="M16 9c0-4 2-6 5-7" stroke="#3a7d44" stroke-width="3" fill="none" stroke-linecap="round"/></svg>Feed</button>
+  <button type="button" data-do="ball"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="13" fill="#ffc23d"/><path d="M4 12q12 6 24 0M4 21q12-6 24 0" stroke="#fff" stroke-width="3" fill="none"/></svg>Ball</button>
+  <button type="button" data-do="dance"><svg viewBox="0 0 32 32"><path d="M12 24V7l15-3v17" stroke="#7a4dff" stroke-width="4" fill="none"/><circle cx="8" cy="24" r="5" fill="#7a4dff"/><circle cx="23" cy="21" r="5" fill="#7a4dff"/></svg>Dance</button>
+  <button type="button" data-do="roam"><svg viewBox="0 0 32 32"><path d="M16 30S5 20 5 12a11 11 0 0 1 22 0c0 8-11 18-11 18z" fill="#19b39b"/><circle cx="16" cy="12" r="4.500" fill="#fff"/></svg><span id="roamWord">Roam</span></button>
+  <button type="button" data-do="light"><svg viewBox="0 0 32 32"><path d="M21 3a13 13 0 1 0 8 19A12 12 0 0 1 21 3z" fill="#4c63d2"/></svg><span id="lightWord">Sleep</span></button>
+</div>
+<dialog id="gift"><div id="giftArt"></div><h2 id="giftName"></h2><p id="giftSays"></p><button class="go" type="button" id="giftOk">Put it on the shelf</button></dialog>
+<dialog id="naming"><h2>It hatched!</h2><p>What will you call it? The name is kept with your own saved game.</p><input id="name" maxlength="12" autocomplete="off" spellcheck="false" aria-label="Name"><button class="go" type="button" id="nameOk">That's the name</button></dialog>
+<dialog id="shelfBox"><h2 id="shelfName"></h2><p id="shelfText"></p><div id="finds"></div><p id="about"></p><button class="go" type="button" id="shelfOk">Close</button></dialog>
+<script src="finds.js"></script>
+<script src="pet.js"></script>
+
+</body></html>
