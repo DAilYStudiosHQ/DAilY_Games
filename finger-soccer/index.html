@@ -22,7 +22,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
   <div class="row" id="toys"><button type="button" data-t="stick">Throw and stick</button><button type="button" data-t="pop">Pop bubbles</button><button type="button" data-t="spin">Spinner</button><button type="button" data-t="goo">Goo</button><button type="button" data-t="dust">Magnet dust</button><button type="button" data-t="strings">Strings</button><button type="button" data-t="clicks">Click board</button><button type="button" data-t="domino">Dominoes</button></div></div>
 <div id="bar" hidden><button id="home" type="button" aria-label="Back to the menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 5l-7 7 7 7"/></svg></button><button id="mute" type="button" aria-label="Sound"></button></div>
 <div id="over" hidden><b id="won"></b><button id="again" type="button">Play again</button></div>
-<script>
+<script type="text/x-later">
 {
 const $ = i => document.getElementById(i), cv = $('c'), g = cv.getContext('2d'), TAU = Math.PI * 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), A = '#ff5a36', B = '#2b6bff', COLORS = ['#ff5a36', '#2b6bff', '#ffd23f', '#ff7ac0', '#7b4dff', '#19c7b1'];
 // THE FEEL. brake = a steady slow-down, so a hit carries the ball a clear distance and then it stops dead. drag = how fast the ball slows, grip = the speed where it grabs the ground and stops
@@ -151,4 +151,5 @@ $('home').onclick = () => { mode = null; hands.clear(); $('menu').hidden = false
 addEventListener('resize', size); icon(); size(); requestAnimationFrame(frame); if (location.hash === '#test') window.TEST = () => ({M, T, hands: [...hands.values()], W, H, mode});
 }
 </script>
+<script>window.SIGNIN={"title": "Finger soccer and fidgets", "bg": "#1f9d55", "go": "#c22d0d", "soft": "#e6f4ea", "cover": "cover.jpg"}</script><script src="../google-id.js"></script><script src="../login.js"></script>
 </body></html>
