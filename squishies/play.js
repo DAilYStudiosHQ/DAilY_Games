@@ -63,19 +63,20 @@ function shelf() { $('tabs').innerHTML = TABS.map((z, i) => `<button type="butto
 $('tabs').onclick = e => { const b = e.target.closest('button'); if (!b) return; tab = +b.dataset.t; shelf(); ui(); sound(420 + tab * 70, .1, 'sine', .2); }; $('shelf').onclick = e => { const b = e.target.closest('button'); if (b) one ? solo(b.dataset.id) : add(b.dataset.id); }; $('mode').onclick = () => { hands.clear(); if (one) { party(); goos = kept; for (const q of goos) q.box_(); ui(); } else { kept = goos; solo((goos.find(q => q.happy > 0) || goos[goos.length - 1]).id); } }; $('reset').onclick = clear_; $('shake').onclick = () => stirUp(); $('watch').onclick = () => watch(!auto); $('mute').onclick = () => { quiet = !quiet; try { localStorage.setItem('squish-quiet', quiet ? '1' : '0'); } catch (e) {} ui(); };
 
 // ---------- mixing: a goo dragged onto another one, and kept there for a moment, melts into it
-const canMix = () => true; // everybody can merge with everybody. A finished one keeps its shape, takes the new one in, and grows
+const FULL = 4, count = q => pairOf(q.id).length, canMix = (a, b) => count(a) + count(b) <= FULL; // everybody can merge with everybody, up to four in one: 1+1+1+1, 1+1+2, 2+2 or 1+3
 let told = -9;
 function melding(real) {
   if (one || goos.length < 2 || t < calm_) { meld = null; return; } let hit = null;
   for (const h of hands.values()) { const a = h.goo; if (!a || !goos.includes(a) || Math.hypot(h.x - h.sx, h.y - h.sy) < 24) continue; for (const b of goos) if (b !== a) { const on = meld && meld.a === a && meld.b === b, d = Math.hypot(a.x - b.x, a.y - b.y) / (a.r + b.r), f = Math.hypot(h.x - b.x, h.y - b.y) / (a.r + b.r); if (on ? d < 1.45 && f < 1.5 : d < 1.06 && f < 1.1 && (!hit || canMix(a, b) && !canMix(hit.a, hit.b) || d < hit.d && canMix(a, b) >= canMix(hit.a, hit.b))) hit = {a, b, h, d}; } }
   // a goo that can't mix yet says what it needs
-  if (hit && !canMix(hit.a, hit.b)) { if (t - told > 6 && !news_ && !intro) { told = t; const up = Math.max(level(hit.a.id), level(hit.b.id)) === 2; news_ = {line: up ? 'Already super!' : 'Mix that one first!', sub: up ? 'That is as mixed as it gets' : 'Two mixes make a super squishy', t: 0, len: 2.4}; } hit = null; }
+  if (hit && !canMix(hit.a, hit.b)) { if (t - told > 6 && !news_ && !intro) { told = t; const full = Math.max(count(hit.a), count(hit.b)) === FULL; sound(240, .16, 'sine', .22, 420); hit.b.kick?.(1.6); news_ = {line: full ? 'Four is full!' : 'Too many!', sub: full ? 'Pull it apart to make something new' : 'Only four fit in one', t: 0, len: 2.4}; } hit = null; }
   if (!hit) { if (meld) { meld.k -= real * 2.5; if (meld.k <= 0) meld = null; } return; }
   if (!meld || meld.a !== hit.a || meld.b !== hit.b) meld = {...hit, k: 0, beep: 0}; meld.h = hit.h; meld.k += real / .85; const {a, b} = meld; a.wake(2); b.wake(2); // they lean in and shiver while they melt
   for (const p of b.p) { p.px += (p.x - p.px) * .4; p.py += (p.y - p.py) * .4; } for (const [u, v] of [[a, b], [b, a]]) for (const p of u.p) { p.x += (v.x - u.x) * .03 + Math.sin(t * 50 + p.y) * .8 * meld.k; p.y += (v.y - u.y) * .03; } const dx = b.x - a.x, dy = b.y - a.y, dd = dx * dx + dy * dy || 1; for (const u of [a, b]) for (const p of u.p) { const q = ((p.x - u.x) * dx + (p.y - u.y) * dy) / dd * .035 * meld.k; p.x -= dx * q; p.y -= dy * q; } /* they press flat against each other */ if (meld.k > meld.beep) { meld.beep += .2; sound(260 + meld.k * 420, .1, 'sine', .2, 420 + meld.k * 500); buzz(8); }
   if (meld.k >= 1) { const m = meld; meld = null; melt(m.a, m.b); }
 }
 function melt(a, b) {
+  if (count(a) + count(b) > FULL) return;
   if (level(b.id) < level(a.id)) [a, b] = [b, a];
   const plain2 = a.id === b.id && !mixed(a.id) && !IDEAS.secret, id = plain2 ? a.id : mixKind(a.id, b.id), lv = level(id), crowd = pairOf(id).length, r = clamp(Math.hypot(a.r, b.r) * .95, big() * (lv === 2 ? Math.min(2.2, 1.66 + crowd * .035) : 1.15), big() * (lv === 2 ? Math.min(2.6, 1.95 + crowd * .035) : 1.4)), x = clamp((a.x + b.x) / 2, r + 4, W - r - 4), y = Math.min((a.y + b.y) / 2, FLOOR - r), q = new Goo(id, x, y, r); for (const h of hands.values()) if (h.goo === a || h.goo === b) h.goo = null; goos = goos.filter(z => z !== a && z !== b); goos.push(q); q.made = [{id: a.id, made: a.made}, {id: b.id, made: b.made}]; q.box_(); q.wake(3); q.happy = 2; q.kick(3); knots.clear(); jam.clear();
   for (const z of [a, b]) for (let i = 0; i < 16; i++) { const c = i / 16 * TAU; fx.bit(x, y, Math.cos(c) * r * 4, Math.sin(c) * r * 4, rnd(.5, .9), GOOS[z.id].cols?.[i % 2] || GOOS[z.id].color, r * rnd(.06, .13), 300); }
@@ -106,10 +107,10 @@ function playing_(real, dt) {
   const A = act_; if (A) { A.t += real; const {a, b} = A; if (!goos.includes(a) || b && !goos.includes(b) || A.t > A.len) { if (a) a.auto = 0; act_ = null; nextAct = t + rnd(.5, 1.8); return; }
     if (b) { const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1; if (A.k === 'merge') { push_(a, dx / d * 1900, -700 * Math.max(0, Math.sin(A.t * 7)), dt); push_(b, -dx / d * 1900, -700 * Math.max(0, Math.cos(A.t * 7)), dt); a.happy = b.happy = 1; if (d < (a.r + b.r) * 1.04 && A.t > .5) { act_ = null; nextAct = t + rnd(1.6, 3.2); melt(a, b); } } if (A.k === 'chase') { push_(a, Math.sign(dx) * 950, 0, dt); push_(b, Math.sign(dx || 1) * 800, 0, dt); if (Math.random() < dt * 2.4) b.toss(0, -.07 * b.r); } }
     return; }
-  if (t < nextAct) return; const n = goos.length, mixes = goos.filter(q => level(q.id)), huge = goos.some(q => pairOf(q.id).length > 9), roll = Math.random(), a = some(goos), b = some(goos.filter(q => q !== a)); nextAct = t + rnd(.7, 2.2);
+  if (t < nextAct) return; const n = goos.length, mixes = goos.filter(q => level(q.id)), huge = goos.some(q => count(q) >= FULL), roll = Math.random(), a = some(goos), b = some(goos.filter(q => q !== a)); nextAct = t + rnd(.7, 2.2);
   if (!n || n < 3 && roll < .6 || n < (phone() ? 5 : 7) && roll < .22) return dropIn();
-  if (huge && roll < .5 || mixes.length && roll < .34) return split(some(huge ? goos.filter(q => pairOf(q.id).length > 9) : mixes));
-  if (b && roll < .56) { act_ = {k: 'merge', a, b, t: 0, len: 5}; return; }
+  if (huge && roll < .3 || mixes.length && roll < .34) return split(some(huge ? goos.filter(q => count(q) >= FULL) : mixes));
+  const mate = some(goos.filter(q => q !== a && canMix(a, q))); if (mate && roll < .56) { act_ = {k: 'merge', a, b: mate, t: 0, len: 5}; return; }
   if (b && roll < .68) { act_ = {k: 'chase', a, b, t: 0, len: rnd(1.5, 3)}; a.happy = 2; return; }
   if (b && roll < .78) { const s = Math.sign(b.x - a.x) || 1; a.toss(s * .2 * a.r, -.1 * a.r); setTimeout(() => { if (goos.includes(b)) { b.toss(s * .16 * b.r, -.14 * b.r); b.zap = .3; sound(260, .14, 'square', .1, 150); } }, 320); a.happy = 1.5; return; } // a little bump, just to bug somebody
   if (roll < .93) { a.auto = Math.floor(rnd(2, 6)); return; } // puffs up by itself, to somewhere between 2 and 5
